@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PumpSquad" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/accent_cyan</item>
+        <item name="colorPrimaryDark">@color/bg_base</item>
+        <item name="colorAccent">@color/accent_cyan</item>
+        <item name="colorOnPrimary">@color/bg_base</item>
+        <item name="android:windowBackground">@color/bg_base</item>
+        <item name="android:statusBarColor">@color/bg_base</item>
+        <item name="android:navigationBarColor">@color/bg_base</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- 輸入框:霓虹青色外框,聚焦時更亮 -->
+    <style name="PumpTextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/accent_cyan_dim</item>
+        <item name="hintTextColor">@color/accent_cyan</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+        <item name="boxBackgroundColor">@color/bg_surface_alt</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+    </style>
+
+    <style name="PumpTextInputLayout.Dropdown" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxStrokeColor">@color/accent_cyan_dim</item>
+        <item name="hintTextColor">@color/accent_cyan</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+        <item name="boxBackgroundColor">@color/bg_surface_alt</item>
+    </style>
+
+    <!-- 主要行動按鈕:霓虹青色實心 -->
+    <style name="PumpButton.Primary" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/accent_cyan</item>
+        <item name="android:textColor">@color/bg_base</item>
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <!-- 次要按鈕:深色底 + 青色外框 -->
+    <style name="PumpButton.Outline" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="strokeColor">@color/accent_cyan_dim</item>
+        <item name="android:textColor">@color/accent_cyan</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <!-- 危險操作按鈕 -->
+    <style name="PumpButton.Danger" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/accent_red</item>
+        <item name="android:textColor">@color/bg_base</item>
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <!-- 區塊卡片標題文字 -->
+    <style name="PumpSectionTitle">
+        <item name="android:textColor">@color/accent_cyan</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 背景 -->
+    <color name="bg_base">#0A0E17</color>
+    <color name="bg_surface">#131A2A</color>
+    <color name="bg_surface_alt">#1B2438</color>
+
+    <!-- 品牌 / 強調色 -->
+    <color name="accent_cyan">#22D3EE</color>
+    <color name="accent_cyan_dim">#0E7490</color>
+    <color name="accent_green">#34D399</color>
+    <color name="accent_amber">#FBBF24</color>
+    <color name="accent_red">#F87171</color>
+
+    <!-- 文字 -->
+    <color name="text_primary">#F1F5F9</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_disabled">#64748B</color>
+    <color name="text_on_accent">#03121A</color>
+
+    <!-- 邊框 / 分隔線 -->
+    <color name="stroke_subtle">#22304A</color>
+</resources>

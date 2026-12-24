@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抽水機動隊 PumpSquad</title>
+<style>
+:root{--bg:#0A0E17;--surface:#131A2A;--surface2:#1B2438;--cyan:#22D3EE;--cyan-dim:#0E7490;--green:#34D399;--amber:#FBBF24;--red:#F87171;--text:#F1F5F9;--muted:#94A3B8;--stroke:#22304A}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#0A0E17,#0d1526 60%,#0A0E17);color:var(--text);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+header{background:linear-gradient(120deg,#0b1a33,#081020 70%);border-bottom:2px solid var(--cyan-dim);padding:14px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header img.logo{height:54px;background:#fff;border-radius:8px;padding:4px 8px;object-fit:contain}
+header h1{margin:0;font-size:26px;letter-spacing:.35em}
+header .sub{color:var(--cyan);letter-spacing:.2em;font-size:13px;margin-top:4px}
+main{max-width:980px;margin:0 auto;padding:18px 14px 90px}
+.card{background:var(--surface);border:1px solid var(--stroke);border-left:5px solid var(--cyan);border-radius:12px;padding:16px 18px;margin-bottom:16px;box-shadow:0 0 18px rgba(34,211,238,.07)}
+.card h2{margin:0 0 14px;font-size:18px;letter-spacing:.15em;color:var(--cyan)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+label{display:block;color:var(--muted);font-size:14px;margin-bottom:6px}
+input[type=text],input[type=number],input[type=datetime-local]{width:100%;background:var(--surface2);border:1.5px solid var(--cyan-dim);border-radius:8px;color:var(--text);padding:11px 12px;font-size:17px;outline:none}
+input:focus{border-color:var(--cyan);box-shadow:0 0 10px rgba(34,211,238,.45)}
+.spec{display:flex;gap:14px;align-items:center;background:var(--surface2);border:1px solid var(--stroke);border-radius:10px;padding:10px}
+.spec img{width:104px;height:78px;object-fit:cover;border:1.5px solid var(--cyan-dim);border-radius:8px}
+.spec .grow{flex:1}
+button{cursor:pointer;border-radius:9px;padding:12px 18px;font-size:16px;font-weight:700;border:1.5px solid var(--cyan);background:var(--cyan);color:#03121A}
+button.outline{background:transparent;color:var(--cyan)}
+button.danger{background:transparent;border-color:var(--red);color:var(--red)}
+button.green{background:var(--green);border-color:var(--green)}
+button:active{transform:translateY(1px)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted);font-size:14px}
+.status{min-height:22px;color:var(--green);font-size:15px;margin-top:10px}
+#mapWrap{display:none;margin-top:12px}
+#mapCanvas{width:100%;max-width:768px;border:1.5px solid var(--cyan-dim);border-radius:10px}
+.thumbs{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.thumb{position:relative;width:150px}
+.thumb img{width:150px;height:112px;object-fit:cover;border:1.5px solid var(--cyan-dim);border-radius:9px}
+.thumb button{position:absolute;top:5px;right:5px;padding:2px 9px;font-size:14px;background:rgba(10,14,23,.85);color:var(--red);border-color:var(--red)}
+.check{display:flex;gap:8px;align-items:center;color:var(--text);font-size:16px}
+.check input{width:20px;height:20px;accent-color:var(--cyan)}
+#fabGpt{position:fixed;right:20px;bottom:22px;z-index:50;width:66px;height:66px;border-radius:50%;font-size:18px;background:rgba(14,116,144,.82);color:#fff;border:2px solid var(--cyan);box-shadow:0 0 18px rgba(34,211,238,.5)}
+footer{max-width:980px;margin:0 auto;padding:0 14px 110px;color:var(--muted);font-size:14px;text-align:center}
+.recordItem{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--stroke);border-radius:9px;padding:10px 14px;margin-top:10px;flex-wrap:wrap}
+#printReport{display:none}
+@media print{
+  body{background:#fff}
+  header,main,footer,#fabGpt{display:none!important}
+  #printReport{display:block;color:#111;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+  @page{size:A4;margin:14mm}
+  .pr-head{background:#0b2545;color:#fff;padding:14px 18px;display:flex;gap:16px;align-items:center}
+  .pr-head img{height:46px;background:#fff;border-radius:6px;padding:3px 6px}
+  .pr-head h1{font-size:22px;margin:0;letter-spacing:.2em}
+  .pr-key{background:#e0f2fe;border-left:6px solid #0284c7;padding:10px 14px;margin:14px 0;font-size:16px}
+  .pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pr-cell{border:1px solid #cbd5e1;border-radius:8px;padding:10px 14px}
+  .pr-cell b{color:#0369a1;display:block;font-size:13px;margin-bottom:4px}
+  .pr-cell span{font-size:18px}
+  .pr-page{page-break-before:always}
+  .pr-page h2{color:#0b2545}
+  .pr-page img{width:100%;border:1px solid #94a3b8}
+  .pr-foot{margin-top:18px;color:#64748b;font-size:12px;display:flex;justify-content:space-between}
+}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="/assets/logo_water_bureau.png" alt="桃園市政府水務局">
+  <img class="logo" src="/assets/logo_city_government.png" alt="桃園市政府">
+  <div><h1>抽水機動隊</h1><div class="sub">PumpSquad ・ 抽水作業紀錄</div></div>
+</header>
+<main>
+  <section class="card"><h2>基本資料</h2>
+    <div class="grid">
+      <div><label for="vendor">廠商</label><input id="vendor" type="text" autocomplete="off"></div>
+      <div><label for="filler">填寫人員</label><input id="filler" type="text" autocomplete="off"></div>
+      <div><label for="workers">出工人數</label><input id="workers" type="number" min="0" inputmode="numeric"></div>
+    </div>
+  </section>
+
+  <section class="card"><h2>抽水機規格數量</h2>
+    <div class="grid">
+      <div class="spec"><img src="/assets/pump_spec_3inch.jpg" alt="3英寸抽水機"><div class="grow"><label for="qty3">3 英寸（台）</label><input id="qty3" type="number" min="0" inputmode="numeric"></div></div>
+      <div class="spec"><img src="/assets/pump_spec_6inch.jpg" alt="6英寸抽水機"><div class="grow"><label for="qty6">6 英寸（台）</label><input id="qty6" type="number" min="0" inputmode="numeric"></div></div>
+      <div class="spec"><img src="/assets/pump_spec_12inch.jpg" alt="12英寸抽水機"><div class="grow"><label for="qty12">12 英寸（台）</label><input id="qty12" type="number" min="0" inputmode="numeric"></div></div>
+    </div>
+  </section>
+
+  <section class="card"><h2>作業時間</h2>
+    <div class="grid">
+      <div><label for="startTime">開始抽水時間</label><input id="startTime" type="datetime-local"></div>
+      <div><label for="stopTime">停止抽水時間</label><input id="stopTime" type="datetime-local"></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button type="button" class="outline" id="btnClear">刪除既有資訊</button>
+      <span class="muted">表單會自動儲存到服務主機，下次開啟自動帶回。</span>
+    </div>
+  </section>
+
+  <section class="card"><h2>現場定位</h2>
+    <div class="row">
+      <button type="button" id="btnGps">取得目前座標</button>
+      <span id="coordText" class="muted">尚未定位（定位需 HTTPS 或 localhost）</span>
+    </div>
+    <div id="mapWrap"><canvas id="mapCanvas" width="768" height="512"></canvas>
+      <div class="muted">地圖 © OpenStreetMap contributors（免 API Key 圖磚拼接）</div></div>
+  </section>
+
+  <section class="card"><h2>現場照片</h2>
+    <div class="row">
+      <button type="button" id="btnPhoto">拍照 / 選照片（可多張）</button>
+      <input id="photoInput" type="file" accept="image/*" capture="environment" multiple hidden>
+      <span class="muted">自動依 EXIF 修正方向，右下角疊加日期與座標浮水印。</span>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <section class="card"><h2>紀錄輸出</h2>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="cbPdf" checked> PDF（A4 列印版面）</label>
+      <label class="check"><input type="checkbox" id="cbXlsx" checked> Excel（.xlsx 含地圖與照片）</label>
+      <label class="check"><input type="checkbox" id="cbShare"> 同時開啟分享選單</label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button type="button" class="green" id="btnGenerate">產生紀錄</button>
+      <span class="muted">紀錄同時存到服務主機 data/，下方可查清單。</span>
+    </div>
+    <div class="status" id="status"></div>
+    <div id="recordList"></div>
+  </section>
+</main>
+<footer>開發者：HHHuang　開發時間：2026/07（Android 版）・ Web 版 Rust 改寫<br>
+機關標誌商標歸桃園市政府／桃園市政府水務局所有；程式碼 MIT 授權。</footer>
+<button id="fabGpt" type="button" title="開啟 ChatGPT（新分頁）">GPT</button>
+<div id="printReport"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const FIELDS=["vendor","filler","workers","qty3","qty6","qty12","startTime","stopTime"];
+let lat=null,lng=null,mapDataUrl=null,photos=[]; // photos: {dataUrl,w,h,name}
+function setStatus(t){$("status").textContent=t;}
+function formData(){const o={};FIELDS.forEach(f=>o[f]=$(f).value);o.lat=lat;o.lng=lng;return o;}
+function specText(){const p=[];if(+$("qty3").value>0)p.push("3英寸×"+$("qty3").value);if(+$("qty6").value>0)p.push("6英寸×"+$("qty6").value);if(+$("qty12").value>0)p.push("12英寸×"+$("qty12").value);return p.join("、")||"—";}
+function fmtTime(v){return v?v.replace("T"," "):"—";}
+function coordText(){return (lat==null)?"未定位":lat.toFixed(6)+", "+lng.toFixed(6);}
+
+/* ---- 自動儲存 / 還原 / 刪除 ---- */
+let saveTimer=null;
+function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{
+  try{await fetch("/api/state",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(formData())});}catch(e){}
+},600);}
+FIELDS.forEach(f=>$(f).addEventListener("input",scheduleSave));
+async function restore(){
+  try{const r=await fetch("/api/state");const j=await r.json();
+    if(j.state){FIELDS.forEach(f=>{if(j.state[f]!=null)$(f).value=j.state[f];});
+      if(j.state.lat!=null&&j.state.lng!=null){lat=j.state.lat;lng=j.state.lng;showCoord();loadMap();}
+    }}catch(e){}
+  loadRecords();
+}
+$("btnClear").addEventListener("click",async()=>{
+  if(!confirm("確定刪除既有資訊並清空表單？"))return;
+  try{await fetch("/api/state",{method:"DELETE"});}catch(e){}
+  FIELDS.forEach(f=>$(f).value="");lat=lng=null;mapDataUrl=null;photos=[];renderThumbs();
+  $("mapWrap").style.display="none";showCoord();setStatus("既有資訊已刪除。");
+});
+function showCoord(){$("coordText").textContent=(lat==null)?"尚未定位（定位需 HTTPS 或 localhost）":"座標："+coordText();}
+
+/* ---- GPS + OSM 圖磚拼接靜態地圖 ---- */
+$("btnGps").addEventListener("click",()=>{
+  if(!navigator.geolocation){setStatus("此瀏覽器不支援定位。");return;}
+  setStatus("定位中…");
+  navigator.geolocation.getCurrentPosition(p=>{
+    lat=p.coords.latitude;lng=p.coords.longitude;showCoord();scheduleSave();loadMap();setStatus("定位完成。");
+  },e=>{setStatus("定位失敗："+e.message+"（定位需 HTTPS 或 localhost，並允許權限）");},
+  {enableHighAccuracy:true,timeout:15000});
+});
+function loadMap(){
+  if(lat==null)return;
+  const z=16,n=Math.pow(2,z),tile=256;
+  const xF=(lng+180)/360*n;
+  const latRad=lat*Math.PI/180;
+  const yF=(1-Math.log(Math.tan(latRad)+1/Math.cos(latRad))/Math.PI)/2*n;
+  const cx=Math.floor(xF),cy=Math.floor(yF);
+  const cv=$("mapCanvas"),ctx=cv.getContext("2d");
+  ctx.fillStyle="#1B2438";ctx.fillRect(0,0,cv.width,cv.height);
+  // 以座標點為中心：3x2 圖磚，偏移使標記落在畫面中央
+  const offX=cv.width/2-(xF-cx)*tile-tile, offY=cv.height/2-(yF-cy)*tile-tile;
+  let pending=0,failed=0;
+  const done=()=>{
+    if(--pending>0)return;
+    // 紅色標記
+    const mx=cv.width/2,my=cv.height/2;
+    ctx.fillStyle="#ef4444";ctx.strokeStyle="#fff";ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(mx,my-18,13,Math.PI*0.15,Math.PI*0.85,true);ctx.lineTo(mx,my+8);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(mx,my-18,5.5,0,Math.PI*2);ctx.fill();
+    ctx.font="13px sans-serif";ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(cv.width-232,cv.height-22,232,22);
+    ctx.fillStyle="#fff";ctx.fillText("© OpenStreetMap contributors",cv.width-226,cv.height-7);
+    try{mapDataUrl=cv.toDataURL("image/png");}catch(e){mapDataUrl=null;}
+    $("mapWrap").style.display="block";
+    if(failed>0)setStatus("地圖部分圖磚載入失敗，請確認網路後重新取得座標。");
+  };
+  for(let dx=-2;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+    pending++;
+    const img=new Image();img.crossOrigin="anonymous";
+    img.onload=()=>{ctx.drawImage(img,offX+(dx+1)*tile,offY+(dy+1)*tile,tile,tile);done();};
+    img.onerror=()=>{failed++;done();};
+    img.src="https://tile.openstreetmap.org/"+z+"/"+(cx+dx)+"/"+(cy+dy)+".png";
+  }
+}
+</script>
+<script>
+"use strict";
+/* ---- 拍照 / 選照片：EXIF 方向修正 + 浮水印 ---- */
+$("btnPhoto").addEventListener("click",()=>$("photoInput").click());
+$("photoInput").addEventListener("change",async e=>{
+  const files=[...e.target.files];e.target.value="";
+  for(const file of files){
+    try{
+      let bmp;
+      try{bmp=await createImageBitmap(file,{imageOrientation:"from-image"});}
+      catch(_){bmp=await createImageBitmap(file);}
+      const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+      const w=Math.round(bmp.width*scale),h=Math.round(bmp.height*scale);
+      const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+      const ctx=cv.getContext("2d");ctx.drawImage(bmp,0,0,w,h);
+      const d=file.lastModified?new Date(file.lastModified):new Date();
+      const pad=n=>String(n).padStart(2,"0");
+      const dateStr=d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());
+      const lines=["拍攝時間: "+dateStr,"座標: "+coordText()];
+      const fs=Math.max(20,Math.round(w/32));
+      ctx.font="bold "+fs+"px sans-serif";ctx.textAlign="right";
+      const bw=Math.max(...lines.map(s=>ctx.measureText(s).width))+24,bh=fs*2+26;
+      ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(w-bw-10,h-bh-10,bw,bh);
+      ctx.fillStyle="#fff";
+      ctx.fillText(lines[0],w-22,h-bh+fs+2);
+      ctx.fillText(lines[1],w-22,h-22);
+      photos.push({dataUrl:cv.toDataURL("image/jpeg",0.88),w:w,h:h,name:file.name});
+    }catch(err){setStatus("照片讀取失敗："+file.name);}
+  }
+  renderThumbs();setStatus("已加入照片，共 "+photos.length+" 張。");
+});
+function renderThumbs(){
+  const box=$("thumbs");box.innerHTML="";
+  photos.forEach((p,i)=>{
+    const div=document.createElement("div");div.className="thumb";
+    const img=document.createElement("img");img.src=p.dataUrl;img.alt="現場照片 "+(i+1);
+    const btn=document.createElement("button");btn.type="button";btn.textContent="✕";btn.title="刪除這張";
+    btn.addEventListener("click",()=>{photos.splice(i,1);renderThumbs();});
+    div.append(img,btn);box.appendChild(div);
+  });
+}
+
+/* ---- 紀錄清單 ---- */
+async function loadRecords(){
+  try{
+    const r=await fetch("/api/records");const j=await r.json();
+    const box=$("recordList");box.innerHTML="";
+    (j.records||[]).forEach(rec=>{
+      const div=document.createElement("div");div.className="recordItem";
+      const d=new Date(rec.created_epoch*1000);
+      const left=document.createElement("span");
+      left.textContent=d.toLocaleString("zh-TW")+"｜"+(rec.form.vendor||"—")+"｜"+(rec.form.filler||"—")+"｜照片 "+rec.photo_count+" 張"+(rec.has_map?"｜含地圖":"");
+      const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="刪除";
+      del.addEventListener("click",async()=>{
+        if(!confirm("確定刪除這筆紀錄？"))return;
+        await fetch("/api/records/"+rec.id,{method:"DELETE"});loadRecords();
+      });
+      div.append(left,del);box.appendChild(div);
+    });
+  }catch(e){}
+}
+
+/* ---- 最小 XLSX 產生器（移植 Android MinimalXlsxWriter，含內嵌圖片） ---- */
+const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(entries){ // entries: [{name,bytes}] 無壓縮 stored
+  const enc=new TextEncoder();let offset=0;const chunks=[],central=[];
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const e of entries){
+    const name=enc.encode(e.name),crc=crc32(e.bytes),size=e.bytes.length;
+    const local=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(size),u32(size),u16(name.length),u16(0)));
+    chunks.push(local,name,e.bytes);
+    central.push(new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(size),u32(size),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset))),name);
+    offset+=local.length+name.length+size;
+  }
+  let centralSize=0;central.forEach(c=>centralSize+=c.length);
+  const end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(entries.length),u16(entries.length),u32(centralSize),u32(offset),u16(0)));
+  return new Blob([...chunks,...central,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function dataUrlBytes(u){const b=atob(u.split(",")[1]);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+function buildXlsx(){
+  const headers=["廠商","填寫人員","出工人數","抽水機規格","開始抽水時間","停止抽水時間","緯度","經度"];
+  const row=[$("vendor").value,$("filler").value,$("workers").value,specText(),fmtTime($("startTime").value),fmtTime($("stopTime").value),lat==null?"":String(lat),lng==null?"":String(lng)];
+  const images=[];let rowCursor=3;
+  const rowsFor=h=>Math.max(1,Math.ceil(h/20))+1;
+  if(mapDataUrl){images.push({bytes:dataUrlBytes(mapDataUrl),ext:"png",row:rowCursor,w:640,h:427});rowCursor+=rowsFor(427);}
+  photos.forEach(p=>{const w=520,h=Math.round(520*p.h/p.w);images.push({bytes:dataUrlBytes(p.dataUrl),ext:"jpeg",row:rowCursor,w:w,h:h});rowCursor+=rowsFor(h);});
+  const enc=new TextEncoder();const X=s=>enc.encode(s);
+  const exts=[...new Set(images.map(i=>i.ext))];
+  const contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+    +exts.map(e=>'<Default Extension="'+e+'" ContentType="image/'+e+'"/>').join("")
+    +'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+    +(images.length?'<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':"")+"</Types>";
+  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const workbook='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="紀錄" sheetId="1" r:id="rId1"/></sheets></workbook>';
+  const wbRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><name val="Calibri"/><color rgb="FF0B5394"/></font><font><sz val="14"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>';
+  const colL=i=>String.fromCharCode(65+i);
+  let sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'+(images.length?' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"':"")+"><cols>"
+    +headers.map((_,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="22" customWidth="1"/>').join("")+"</cols><sheetData>"
+    +'<row r="1" ht="24" customHeight="1">'+headers.map((h,i)=>'<c r="'+colL(i)+'1" t="inlineStr" s="1"><is><t>'+esc(h)+"</t></is></c>").join("")+"</row>"
+    +'<row r="2" ht="20" customHeight="1">'+row.map((c,i)=>'<c r="'+colL(i)+'2" t="inlineStr" s="2"><is><t>'+esc(c)+"</t></is></c>").join("")+"</row></sheetData>"
+    +(images.length?'<drawing r:id="rId1"/>':"")+"</worksheet>";
+  const entries=[
+    {name:"[Content_Types].xml",bytes:X(contentTypes)},
+    {name:"_rels/.rels",bytes:X(rels)},
+    {name:"xl/workbook.xml",bytes:X(workbook)},
+    {name:"xl/_rels/workbook.xml.rels",bytes:X(wbRels)},
+    {name:"xl/styles.xml",bytes:X(styles)},
+    {name:"xl/worksheets/sheet1.xml",bytes:X(sheet)}
+  ];
+  if(images.length){
+    entries.push({name:"xl/worksheets/_rels/sheet1.xml.rels",bytes:X('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>')});
+    let drawing='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">';
+    images.forEach((img,i)=>{
+      const cx=img.w*9525,cy=img.h*9525;
+      drawing+="<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>"+img.row+"</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>"
+        +'<xdr:ext cx="'+cx+'" cy="'+cy+'"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="'+(i+2)+'" name="Picture '+(i+1)+'"/><xdr:cNvPicPr/></xdr:nvPicPr>'
+        +'<xdr:blipFill><a:blip r:embed="rId'+(i+1)+'"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>'
+        +'<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
+    });
+    drawing+="</xdr:wsDr>";
+    entries.push({name:"xl/drawings/drawing1.xml",bytes:X(drawing)});
+    entries.push({name:"xl/drawings/_rels/drawing1.xml.rels",bytes:X('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      +images.map((img,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image'+(i+1)+"."+img.ext+'"/>').join("")+"</Relationships>")});
+    images.forEach((img,i)=>entries.push({name:"xl/media/image"+(i+1)+"."+img.ext,bytes:img.bytes}));
+  }
+  return zipStore(entries);
+}
+
+/* ---- PDF：A4 列印版面（瀏覽器另存 PDF，中文字型正確） ---- */
+function buildPrintReport(){
+  const cell=(k,v)=>'<div class="pr-cell"><b>'+esc(k)+"</b><span>"+esc(v||"—")+"</span></div>";
+  let html='<div class="pr-head"><img src="/assets/logo_water_bureau.png"><img src="/assets/logo_city_government.png"><h1>抽水機動隊作業紀錄</h1></div>'
+    +'<div class="pr-key">關鍵訊息：'+esc(specText())+"｜出工 "+esc($("workers").value||"—")+" 人｜"+esc(fmtTime($("startTime").value))+" 起抽水</div>"
+    +'<div class="pr-grid">'
+    +cell("廠商",$("vendor").value)+cell("填寫人員",$("filler").value)
+    +cell("出工人數",$("workers").value)+cell("抽水機規格",specText())
+    +cell("開始抽水時間",fmtTime($("startTime").value))+cell("停止抽水時間",fmtTime($("stopTime").value))
+    +cell("座標",coordText())+cell("照片張數",String(photos.length))
+    +"</div>";
+  if(mapDataUrl)html+='<div class="pr-page"><h2>現場位置地圖</h2><img src="'+mapDataUrl+'"><p>座標：'+esc(coordText())+"｜地圖 © OpenStreetMap contributors</p></div>";
+  photos.forEach((p,i)=>{html+='<div class="pr-page"><h2>現場照片 '+(i+1)+'</h2><img src="'+p.dataUrl+'"></div>';});
+  html+='<div class="pr-foot"><span>桃園市政府水務局・抽水機動隊 PumpSquad</span><span>開發者 HHHuang</span></div>';
+  $("printReport").innerHTML=html;
+}
+function download(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());}
+
+/* ---- 產生紀錄 ---- */
+$("btnGenerate").addEventListener("click",async()=>{
+  setStatus("產生中…");
+  const shareFiles=[];
+  try{
+    const r=await fetch("/api/records",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({form:formData(),photos:photos.map(p=>p.dataUrl),map:mapDataUrl})});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.error||"儲存失敗");
+  }catch(e){setStatus("紀錄儲存到主機失敗："+e.message);return;}
+  if($("cbXlsx").checked){
+    const blob=buildXlsx();const name="PumpSquad_"+stamp()+".xlsx";
+    download(blob,name);shareFiles.push(new File([blob],name,{type:blob.type}));
+  }
+  if($("cbShare").checked&&navigator.canShare&&shareFiles.length&&navigator.canShare({files:shareFiles})){
+    try{await navigator.share({files:shareFiles,title:"抽水機動隊紀錄"});}catch(e){}
+  }else if($("cbShare").checked){
+    setStatus("此瀏覽器不支援 Web Share，已改為下載檔案，請自行傳送。");
+  }
+  loadRecords();
+  if($("cbPdf").checked){buildPrintReport();setStatus("紀錄已儲存。列印視窗請選「另存為 PDF」。");setTimeout(()=>window.print(),350);}
+  else setStatus("紀錄已儲存並下載完成。");
+});
+
+/* ---- GPT 浮動按鈕：開新分頁（Web 無 WebView 限制） ---- */
+$("fabGpt").addEventListener("click",()=>window.open("https://chatgpt.com/","_blank","noopener"));
+
+restore();
+</script>
+</body>
+</html>

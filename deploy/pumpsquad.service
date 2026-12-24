@@ -1,0 +1,17 @@
+[Unit]
+Description=PumpSquad 抽水機動隊 Rust Web 服務
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/projects/pumpsquad
+Environment=PUMPSQUAD_DATA=%h/projects/pumpsquad/data
+Environment=PUMPSQUAD_ADDR=127.0.0.1:8894
+ExecStart=%h/projects/pumpsquad/target/release/pumpsquad
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target
