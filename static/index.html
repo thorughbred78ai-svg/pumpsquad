@@ -9,7 +9,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(160deg,#0A0E17,#0d1526 60%,#0A0E17);color:var(--text);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
 header{background:linear-gradient(120deg,#0b1a33,#081020 70%);border-bottom:2px solid var(--cyan-dim);padding:14px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-header img.logo{height:54px;background:#fff;border-radius:8px;padding:4px 8px;object-fit:contain}
 header h1{margin:0;font-size:26px;letter-spacing:.35em}
 header .sub{color:var(--cyan);letter-spacing:.2em;font-size:13px;margin-top:4px}
 main{max-width:980px;margin:0 auto;padding:18px 14px 90px}
@@ -48,7 +47,6 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 110px;color:var(--muted);fon
   #printReport{display:block;color:#111;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
   @page{size:A4;margin:14mm}
   .pr-head{background:#0b2545;color:#fff;padding:14px 18px;display:flex;gap:16px;align-items:center}
-  .pr-head img{height:46px;background:#fff;border-radius:6px;padding:3px 6px}
   .pr-head h1{font-size:22px;margin:0;letter-spacing:.2em}
   .pr-key{background:#e0f2fe;border-left:6px solid #0284c7;padding:10px 14px;margin:14px 0;font-size:16px}
   .pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -64,8 +62,6 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 110px;color:var(--muted);fon
 </head>
 <body>
 <header>
-  <img class="logo" src="/assets/logo_water_bureau.png" alt="桃園市政府水務局">
-  <img class="logo" src="/assets/logo_city_government.png" alt="桃園市政府">
   <div><h1>抽水機動隊</h1><div class="sub">PumpSquad ・ 抽水作業紀錄</div></div>
 </header>
 <main>
@@ -129,7 +125,7 @@ footer{max-width:980px;margin:0 auto;padding:0 14px 110px;color:var(--muted);fon
   </section>
 </main>
 <footer>開發者：HHHuang　開發時間：2026/07（Android 版）・ Web 版 Rust 改寫<br>
-機關標誌商標歸桃園市政府／桃園市政府水務局所有；程式碼 MIT 授權。</footer>
+程式碼 MIT 授權。</footer>
 <button id="fabGpt" type="button" title="開啟 ChatGPT（新分頁）">GPT</button>
 <div id="printReport"></div>
 <script>
@@ -341,7 +337,7 @@ function buildXlsx(){
 /* ---- PDF：A4 列印版面（瀏覽器另存 PDF，中文字型正確） ---- */
 function buildPrintReport(){
   const cell=(k,v)=>'<div class="pr-cell"><b>'+esc(k)+"</b><span>"+esc(v||"—")+"</span></div>";
-  let html='<div class="pr-head"><img src="/assets/logo_water_bureau.png"><img src="/assets/logo_city_government.png"><h1>抽水機動隊作業紀錄</h1></div>'
+  let html='<div class="pr-head"><h1>抽水機動隊作業紀錄</h1></div>'
     +'<div class="pr-key">關鍵訊息：'+esc(specText())+"｜出工 "+esc($("workers").value||"—")+" 人｜"+esc(fmtTime($("startTime").value))+" 起抽水</div>"
     +'<div class="pr-grid">'
     +cell("廠商",$("vendor").value)+cell("填寫人員",$("filler").value)

@@ -5,13 +5,13 @@
 
 ## 功能
 
-- 雙 Logo（桃園市政府水務局 + 桃園市政府）深色科技風表單：廠商、填寫人員、
+- 深色科技風表單：廠商、填寫人員、
   出工人數、抽水機規格數量（3 / 6 / 12 英寸，附規格示意圖）、開始 / 停止抽水時間
 - 表單自動儲存到服務主機（後端 API），下次開啟自動帶回；「刪除既有資訊」一鍵清除
 - GPS 定位（瀏覽器 Geolocation）+ OpenStreetMap 圖磚拼接靜態地圖標記（免 API Key）
 - 拍照 / 選照片多張（`input capture`），縮圖排列，依 EXIF 方向修正，
   右下角疊加拍攝日期與座標浮水印，可刪除單張
-- 匯出 **PDF**：A4 簡報風格列印版面（雙 Logo、關鍵訊息列、資訊卡片、地圖與
+- 匯出 **PDF**：A4 簡報風格列印版面（關鍵訊息列、資訊卡片、地圖與
   浮水印照片各一頁），於列印視窗選「另存為 PDF」
 - 匯出 **Excel .xlsx**：手刻最小 OOXML（移植 Android 版 `MinimalXlsxWriter`），
   放大字型、加寬欄位，內嵌地圖與浮水印照片
@@ -70,7 +70,5 @@ minSdk 26），功能對應表見 `android/README.md`。
 ## 授權與商標
 
 - 程式碼採 **MIT 授權**（見 `LICENSE`），創作者 HHHuang。
-- `logo_city_government.png`、`logo_water_bureau.png` 為桃園市政府／
-  桃園市政府水務局機關標誌，商標權歸原機關所有，不在 MIT 授權範圍內；
-  轉用本程式於其他單位時請更換標誌。
+- 原機關標誌（LOGO）已移除，頁首改以文字標題呈現；本 repo 不含任何機關商標圖檔。
 - 地圖圖磚 © OpenStreetMap contributors（ODbL）。

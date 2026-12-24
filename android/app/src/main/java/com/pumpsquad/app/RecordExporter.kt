@@ -1,8 +1,6 @@
 package com.pumpsquad.app
 
-import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -51,11 +49,8 @@ object RecordExporter {
     private val COLOR_DIVIDER = Color.rgb(224, 228, 233)
 
     // ---------- PDF(麥肯錫顧問簡報風格) ----------
-    fun generatePdf(context: Context, outputFile: File, record: PumpRecord) {
+    fun generatePdf(outputFile: File, record: PumpRecord) {
         val document = PdfDocument()
-
-        val logoWater = decodeLogo(context, R.drawable.logo_water_bureau)
-        val logoCity = decodeLogo(context, R.drawable.logo_city_government)
 
         val totalPages = 1 + (if (record.mapSnapshot != null) 1 else 0) + record.photoFiles.size
         var pageNum = 1
@@ -65,7 +60,7 @@ object RecordExporter {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNum).create()
             val page = document.startPage(pageInfo)
             val canvas = page.canvas
-            var y = drawHeader(canvas, logoWater, logoCity, "現場抽水作業紀錄")
+            var y = drawHeader(canvas, "現場抽水作業紀錄")
 
             y += 22f
             val keyMessage = buildString {
@@ -102,7 +97,7 @@ object RecordExporter {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNum).create()
             val page = document.startPage(pageInfo)
             val canvas = page.canvas
-            var y = drawHeader(canvas, logoWater, logoCity, "現場位置地圖")
+            var y = drawHeader(canvas, "現場位置地圖")
 
             y += 22f
             y = drawKeyMessageBar(canvas, y, "作業地點座標:${formatCoord(record.lat, record.lng)}")
@@ -138,7 +133,7 @@ object RecordExporter {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNum).create()
             val page = document.startPage(pageInfo)
             val canvas = page.canvas
-            var y = drawHeader(canvas, logoWater, logoCity, "現場作業影像")
+            var y = drawHeader(canvas, "現場作業影像")
 
             y += 22f
             y = drawKeyMessageBar(canvas, y, "現場照片 ${index + 1} / ${record.photoFiles.size}")
@@ -165,33 +160,14 @@ object RecordExporter {
 
     // ---------- PDF 版面繪製小工具(麥肯錫簡報風格) ----------
 
-    private fun decodeLogo(context: Context, resId: Int): Bitmap? = try {
-        BitmapFactory.decodeResource(context.resources, resId)
-    } catch (e: Exception) {
-        null
-    }
-
-    /** 頁首:深藏青底色 + 雙 Logo + 頁面大標題(Slide Title)。回傳內容可開始繪製的 y 座標。 */
-    private fun drawHeader(canvas: Canvas, logoWater: Bitmap?, logoCity: Bitmap?, pageTitle: String): Float {
+    /** 頁首:深藏青底色 + 頁面大標題(Slide Title)。回傳內容可開始繪製的 y 座標。 */
+    private fun drawHeader(canvas: Canvas, pageTitle: String): Float {
         val headerHeight = 74f
         val bgPaint = Paint().apply { color = COLOR_HEADER_BG; isAntiAlias = true }
         canvas.drawRect(0f, 0f, PAGE_WIDTH.toFloat(), headerHeight, bgPaint)
 
         val accentPaint = Paint().apply { color = COLOR_ACCENT; isAntiAlias = true }
         canvas.drawRect(0f, headerHeight, PAGE_WIDTH.toFloat(), headerHeight + 3f, accentPaint)
-
-        val logoTargetH = 34f
-        logoWater?.let {
-            val w = it.width * (logoTargetH / it.height)
-            val scaled = Bitmap.createScaledBitmap(it, w.toInt().coerceAtLeast(1), logoTargetH.toInt(), true)
-            canvas.drawBitmap(scaled, MARGIN, (headerHeight - logoTargetH) / 2f, null)
-        }
-        logoCity?.let {
-            val w = it.width * (logoTargetH / it.height)
-            val scaled = Bitmap.createScaledBitmap(it, w.toInt().coerceAtLeast(1), logoTargetH.toInt(), true)
-            val x = PAGE_WIDTH - MARGIN - w
-            canvas.drawBitmap(scaled, x, (headerHeight - logoTargetH) / 2f, null)
-        }
 
         val titlePaint = Paint().apply {
             color = Color.WHITE

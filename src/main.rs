@@ -152,14 +152,6 @@ async fn index() -> Html<&'static str> {
 
 async fn asset(Path(name): Path<String>) -> Response {
     let (bytes, ctype): (&'static [u8], &str) = match name.as_str() {
-        "logo_water_bureau.png" => (
-            include_bytes!("../static/assets/logo_water_bureau.png"),
-            "image/png",
-        ),
-        "logo_city_government.png" => (
-            include_bytes!("../static/assets/logo_city_government.png"),
-            "image/png",
-        ),
         "pump_spec_3inch.jpg" => (
             include_bytes!("../static/assets/pump_spec_3inch.jpg"),
             "image/jpeg",

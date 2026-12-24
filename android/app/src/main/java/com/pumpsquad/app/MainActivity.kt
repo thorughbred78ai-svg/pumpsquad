@@ -511,7 +511,7 @@ class MainActivity : AppCompatActivity() {
                 if (savePdf) {
                     val pdfName = "抽水紀錄_$timestamp.pdf"
                     val pdfFile = JFile(cacheDir, pdfName)
-                    RecordExporter.generatePdf(this, pdfFile, record)
+                    RecordExporter.generatePdf(pdfFile, record)
                     if (FileSaveUtils.saveToDownloads(this, pdfFile, "application/pdf", pdfName)) {
                         savedLocalCount++
                     }

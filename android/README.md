@@ -1,7 +1,7 @@
 # 抽水機動隊 (PumpSquad) — Android 專案
 
 這是一個完整的 Android Studio 專案原始碼,功能包含:
-- 畫面最上方顯示雙 Logo(桃園市政府水務局 + 桃園市政府)
+- 畫面最上方顯示文字標題(原機關 Logo 已移除)
 - 整體介面採**深色科技風設計**:深藍漸層背景、霓虹青色強調色、卡片分區配左側強調色條、發光邊框輸入框,詳見下方「視覺設計」章節
 - 表單輸入:廠商、填寫人員姓名、出工人數(文字輸入)、抽水機規格數量(3英寸 / 6英寸 / 12英寸各自輸入數量,可同時登記多種規格)、開始抽水時間、停止抽水時間
 - 表單內容(廠商、填寫人員、出工人數、規格數量、開始/停止時間、座標)會在 App 關閉時**自動儲存到手機**,下次打開 App 會自動帶回上次填寫的內容(座標還原後也會自動重新載入地圖圖片)
@@ -9,7 +9,7 @@
 - 畫面右下角有半透明浮動「GPT」按鈕,點開會彈出半透明對話面板(內嵌 ChatGPT 網頁 https://chatgpt.com/ ),操作人員可直接在裡面問答;再點一次按鈕或按右上角 ✕ 收合
 - GPS 定位取得目前座標,並下載一張標示該點位的靜態地圖圖片顯示在畫面上,**不需要申請任何 API Key**,也不依賴互動式網頁地圖(避免部分機型 WebView 顯示不出來的問題)
 - 相機拍照,**可連續拍攝多張**,拍好的照片會以縮圖排列在畫面上,並自動依照片的 EXIF 拍攝角度修正方向(避免直拍/橫拍的照片顯示歪斜)
-- 紀錄可選擇輸出成 **PDF(A4 尺寸,採麥肯錫顧問簡報風格:每頁一個重點、關鍵訊息列、結構化資訊卡片,頁首含雙 Logo)** 與 / 或 **Excel(.xlsx,文字放大易讀)**,兩種格式都會內嵌「地圖圖片」與「每張照片(右下角自動標註拍攝日期與座標)」,畫面上有勾選框可分別開關
+- 紀錄可選擇輸出成 **PDF(A4 尺寸,採麥肯錫顧問簡報風格:每頁一個重點、關鍵訊息列、結構化資訊卡片,頁首為文字標題)** 與 / 或 **Excel(.xlsx,文字放大易讀)**,兩種格式都會內嵌「地圖圖片」與「每張照片(右下角自動標註拍攝日期與座標)」,畫面上有勾選框可分別開關
 - 產生的 PDF / Excel 會存到手機「下載/PumpSquad」資料夾,**不會上傳到任何雲端服務**
 - 畫面最下方顯示開發者資訊面板
 - 產生紀錄時可勾選「同時開啟分享選單」,完成後自動開啟系統分享選單,可在清單中選 LINE 再選要傳給誰或哪個群組
@@ -35,7 +35,7 @@
 - **按鈕分級**:主要動作(取得座標、拍照、產生紀錄)用實心青色按鈕;次要動作(選時間、刪除既有資訊)用青色外框的線框按鈕;危險動作(關閉 App)用紅色按鈕
 - **輸入框**:深色底 + 霓虹青色外框,聚焦時更亮
 - **規格縮圖**:三種抽水機規格的示意圖加上青色細框,呼應整體風格
-- **頂部橫幅**:雙 Logo 上方搭配深藍到近黑的斜角漸層背景,標題文字加寬字距營造科技感
+- **頂部橫幅**:深藍到近黑的斜角漸層背景,標題文字加寬字距營造科技感
 
 如果之後想換成別的主題色(例如換成水務局慣用的藍綠色),只要改 `colors.xml` 裡的 `accent_cyan` 系列顏色即可,其他地方都是引用這幾個顏色變數,不用逐一修改版面檔案。
 
@@ -75,7 +75,6 @@
 | 功能 | 檔案 / 方法 |
 |---|---|
 | 表單欄位 | `activity_main.xml`(廠商、填寫人員姓名、出工人數輸入框,三種規格的數量輸入,開始/停止時間按鈕) |
-| 雙 Logo | `res/drawable/logo_water_bureau.png`(桃園市政府水務局)+ `logo_city_government.png`(桃園市政府),顯示在畫面最上方 |
 | 表單自動儲存 / 載入 | `MainActivity.kt` → `saveFormToPrefs()`(App `onPause` 時儲存)/ `loadSavedForm()`(`onCreate` 時載入),使用 `SharedPreferences` |
 | 刪除既有資訊 | `activity_main.xml` 的 `btnClearForm` + `MainActivity.kt` → `confirmDeleteSavedInfo()`(清除 SharedPreferences 並重置表單) |
 | 浮動 GPT 對話面板 | `activity_main.xml` 的 `fabChat` / `chatPanel` / `chatWebView` + `MainActivity.kt` → `setupChatPanel()` / `toggleChatPanel()`(內嵌 WebView 載入 `https://chatgpt.com/`) |
@@ -86,7 +85,7 @@
 | 多張拍照 | `MainActivity.kt` → `launchCamera()` + `photoFiles` 清單 + `addPhotoThumbnail()`(縮圖畫廊) |
 | 照片角度修正(EXIF) | `ImageWatermarkUtils.kt` → `decodeRotatedBitmap()`(讀取 EXIF 方向資訊並旋轉,套用在縮圖顯示與 PDF/Excel 匯出) |
 | 存檔到手機下載資料夾 | `FileSaveUtils.kt` → `saveToDownloads()`(API 29+ 用 MediaStore,API 28- 用傳統公用目錄) |
-| 產生 PDF | `RecordExporter.kt` → `generatePdf()`(內建 `PdfDocument`,**A4 尺寸** 595x842pt;**麥肯錫顧問簡報風格**:每頁頁首深藏青底 + 雙 Logo + 頁面大標題,標題下方有「關鍵訊息列」高亮該頁一句結論,第一頁用兩欄卡片網格呈現作業資訊,地圖與每張照片各自獨立一頁並加外框,頁尾有單位字樣 + 頁碼) |
+| 產生 PDF | `RecordExporter.kt` → `generatePdf()`(內建 `PdfDocument`,**A4 尺寸** 595x842pt;**麥肯錫顧問簡報風格**:每頁頁首深藏青底 + 頁面大標題,標題下方有「關鍵訊息列」高亮該頁一句結論,第一頁用兩欄卡片網格呈現作業資訊,地圖與每張照片各自獨立一頁並加外框,頁尾有單位字樣 + 頁碼) |
 | 產生 Excel | `RecordExporter.kt` → `generateXlsx()` + `MinimalXlsxWriter.kt`(手刻最小可用 OOXML,不依賴 Apache POI;**已放大表頭/資料字型與欄寬**,並內嵌地圖截圖與浮水印照片) |
 | 地圖圖片 | `MainActivity.kt` → 取得座標成功後呼叫 `loadStaticMap()`,結果存進 `currentMapBitmap`,產生紀錄時傳入 `RecordExporter.PumpRecord.mapSnapshot` |
 | 照片浮水印 | `ImageWatermarkUtils.kt` → `watermark()`(在照片右下角疊加拍攝日期與座標文字) |

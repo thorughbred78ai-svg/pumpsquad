@@ -16,7 +16,7 @@
         android:orientation="vertical"
         android:paddingBottom="24dp">
 
-        <!-- 頂部橫幅:雙 Logo + 標題 -->
+        <!-- 頂部橫幅:標題 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -26,29 +26,6 @@
             android:paddingTop="22dp"
             android:paddingBottom="18dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center"
-                android:layout_marginBottom="14dp">
-                <ImageView
-                    android:layout_width="0dp"
-                    android:layout_height="60dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="12dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/logo_water_bureau"
-                    android:contentDescription="桃園市政府水務局 Logo" />
-                <ImageView
-                    android:layout_width="0dp"
-                    android:layout_height="60dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="12dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/logo_city_government"
-                    android:contentDescription="桃園市政府 Logo" />
-            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
