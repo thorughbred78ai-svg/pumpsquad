@@ -1,0 +1,8 @@
+[Unit]
+Description=PumpSquad 抽水機動隊 socket (8894)
+
+[Socket]
+ListenStream=127.0.0.1:8894
+
+[Install]
+WantedBy=sockets.target

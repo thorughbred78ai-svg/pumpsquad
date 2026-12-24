@@ -8,6 +8,7 @@ WorkingDirectory=%h/projects/pumpsquad
 Environment=PUMPSQUAD_DATA=%h/projects/pumpsquad/data
 Environment=PUMPSQUAD_ADDR=127.0.0.1:8894
 ExecStart=%h/projects/pumpsquad/target/release/pumpsquad
+Environment=IDLE_TIMEOUT_SECS=600
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true
