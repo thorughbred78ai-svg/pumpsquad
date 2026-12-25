@@ -1,5 +1,11 @@
 # 抽水機動隊 PumpSquad — Rust Web 服務
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/pumpsquad)](https://github.com/thorughbred78ai-svg/pumpsquad/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+
+![主畫面截圖 Screenshot](docs/screenshot.png)
+
+**一行啟動 / Quick start：** `git clone https://github.com/thorughbred78ai-svg/pumpsquad.git && cd pumpsquad && cargo run --release`，然後開啟 <http://127.0.0.1:8894>。預編譯 binary（Linux x86_64）見 [Releases](https://github.com/thorughbred78ai-svg/pumpsquad/releases)。
+
 抽水作業現場紀錄工具。原為 Android APP（Kotlin，創作者 **HHHuang**，2026/07），
 本 repo 將其改寫為單一 Rust Web 服務，並附上原始 Android 原始碼（`android/`）。
 
