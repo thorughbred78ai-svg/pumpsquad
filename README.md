@@ -43,6 +43,10 @@
 - 安全：檔名白名單防路徑穿越、圖片 magic bytes 檢查、數量與大小上限
   （照片 ≤20 張、單張 ≤8MB、請求 ≤40MB）、原子寫入（tmp + rename）
 
+### Telegram 查詢與推播範例
+
+[`telegram/`](telegram/) 提供標準函式庫 Python Bot 範例：`/status`、`/records`、`/subscribe` 指令查詢與訂閱推播（去重）。token 只走 `TELEGRAM_BOT_TOKEN` 環境變數、chat id 白名單，詳見 [telegram/README.md](telegram/README.md)。
+
 ### 建置與執行
 
 ```bash
@@ -154,6 +158,10 @@ data is kept exactly as-is.
 - Security: filename allowlist against path traversal, image magic-byte
   checks, count and size limits (photos ≤ 20, each ≤ 8 MB, request
   ≤ 40 MB), atomic writes (tmp + rename)
+
+### Telegram query & push example
+
+[`telegram/`](telegram/) contains a standard-library Python bot example: `/status`, `/records`, `/subscribe` queries plus deduplicated subscription pushes. Token via `TELEGRAM_BOT_TOKEN` environment only, chat-ID allow-list; see [telegram/README.md](telegram/README.md).
 
 ### Build and run
 
