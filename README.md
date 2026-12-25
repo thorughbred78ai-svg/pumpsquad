@@ -2,14 +2,20 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/pumpsquad)](https://github.com/thorughbred78ai-svg/pumpsquad/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 
+[繁體中文](#繁體中文) | [English](#english)
+
 ![主畫面截圖 Screenshot](docs/screenshot.png)
+
+## 繁體中文
 
 **一行啟動 / Quick start：** `git clone https://github.com/thorughbred78ai-svg/pumpsquad.git && cd pumpsquad && cargo run --release`，然後開啟 <http://127.0.0.1:8894>。預編譯 binary（Linux x86_64）見 [Releases](https://github.com/thorughbred78ai-svg/pumpsquad/releases)。
 
 抽水作業現場紀錄工具。原為 Android APP（Kotlin，創作者 **HHHuang**，2026/07），
 本 repo 將其改寫為單一 Rust Web 服務，並附上原始 Android 原始碼（`android/`）。
+介面支援繁體中文 / English 即時切換（頁首按鈕，偏好存於瀏覽器 localStorage）；
+英文模式下列印報告與 Excel 表頭同步英譯，使用者輸入資料原樣保留。
 
-## 功能
+### 功能
 
 - 深色科技風表單：廠商、填寫人員、
   出工人數、抽水機規格數量（3 / 6 / 12 英寸，附規格示意圖）、開始 / 停止抽水時間
@@ -26,7 +32,7 @@
 - 浮動 GPT 按鈕：新分頁開啟 <https://chatgpt.com/>
 - 分享：支援 Web Share API 的瀏覽器可直接分享 .xlsx，否則改為下載
 
-## 架構
+### 架構
 
 - Rust + axum 單一 binary，前端 HTML/CSS/JS 與圖片資源全部內嵌
   （`include_str!` / `include_bytes!`），無外部 CDN 依賴
@@ -37,7 +43,7 @@
 - 安全：檔名白名單防路徑穿越、圖片 magic bytes 檢查、數量與大小上限
   （照片 ≤20 張、單張 ≤8MB、請求 ≤40MB）、原子寫入（tmp + rename）
 
-## 建置與執行
+### 建置與執行
 
 ```bash
 cargo build --release
@@ -45,7 +51,7 @@ PUMPSQUAD_DATA=./data ./target/release/pumpsquad
 # 開啟 http://127.0.0.1:8894
 ```
 
-### systemd socket activation（閒置自動停）
+#### systemd socket activation（閒置自動停）
 
 systemd user unit 範本見 `systemd/pumpsquad.service` 與 `systemd/pumpsquad.socket`。
 平時只有 socket 在監聽 `127.0.0.1:8894`，第一個連線進來才啟動服務；
@@ -65,7 +71,7 @@ curl http://127.0.0.1:8894/api/health               # 觸發喚醒
 - 若要改回常駐：先 `systemctl --user disable --now pumpsquad.socket`，
   再 enable service，避免 socket 與服務同時 bind 同一 port。
 
-## 與 Android 版的差異（誠實列出）
+### 與 Android 版的差異（誠實列出）
 
 | 項目 | Android 版 | Web 版 |
 |---|---|---|
@@ -80,17 +86,135 @@ curl http://127.0.0.1:8894/api/health               # 觸發喚醒
 
 地圖需網路下載 OSM 圖磚；無網路時定位座標仍可記錄，僅地圖無法顯示。
 
-## Android 原始碼
+### Android 原始碼
 
 `android/` 為原始 Kotlin 專案（Android Studio 開啟，compileSdk/targetSdk 36、
 minSdk 26），功能對應表見 `android/README.md`。
 
-## 授權與商標
+### 授權與商標
 
 - 程式碼採 **MIT 授權**（見 `LICENSE`），創作者 HHHuang。
 - 原機關標誌（LOGO）已移除，頁首改以文字標題呈現；本 repo 不含任何機關商標圖檔。
 - 地圖圖磚 © OpenStreetMap contributors（ODbL）。
 
-## 記憶體分配器
+### 記憶體分配器
 
 全域分配器採 [mimalloc](https://github.com/microsoft/mimalloc)（feature `mimalloc`，預設啟用）；以 `cargo build --release --no-default-features` 可改回系統分配器。小型服務建議設定環境變數 `MIMALLOC_ARENA_EAGER_COMMIT=0` 降低閒置 RSS。
+
+---
+
+## English
+
+![Main screen screenshot](docs/screenshot.png)
+
+**Quick start:** `git clone https://github.com/thorughbred78ai-svg/pumpsquad.git && cd pumpsquad && cargo run --release`, then open <http://127.0.0.1:8894>. Prebuilt binaries (Linux x86_64) are on the [Releases](https://github.com/thorughbred78ai-svg/pumpsquad/releases) page.
+
+A field record tool for pumping operations. Originally an Android app
+(Kotlin, creator **HHHuang**, 2026/07); this repo rewrites it as a single
+Rust web service and includes the original Android source (`android/`).
+The UI supports instant Traditional Chinese / English switching (header
+toggle, preference kept in browser localStorage); in English mode the
+print report and Excel headers are translated too, while user-entered
+data is kept exactly as-is.
+
+### Features
+
+- Dark tech-style form: vendor, completed by, workers on site, pump
+  specifications and quantities (3 / 6 / 12-inch, with reference photos),
+  pumping start / stop times
+- The form auto-saves to the server (backend API) and is restored on the
+  next visit; "Delete Saved Information" clears it in one click
+- GPS location (browser Geolocation) + a static map stitched from
+  OpenStreetMap tiles with a marker (no API key required)
+- Take / select multiple photos (`input capture`), shown as thumbnails,
+  orientation corrected from EXIF data, with a date and coordinates
+  watermark in the bottom-right corner; individual photos can be deleted
+- Export **PDF**: an A4 presentation-style print layout (key-info bar,
+  info cards, map and watermarked photos one per page); choose
+  "Save as PDF" in the print dialog
+- Export **Excel .xlsx**: a hand-written minimal OOXML writer (ported
+  from the Android `MinimalXlsxWriter`), with larger fonts, wider
+  columns, and the map and watermarked photos embedded
+- Record persistence: each record's JSON, photos, and map are stored on
+  the server under `data/records/<id>/`, with a deletable record list at
+  the bottom of the page
+- Floating GPT button: opens <https://chatgpt.com/> in a new tab
+- Sharing: browsers with the Web Share API can share the .xlsx directly;
+  otherwise it is downloaded
+
+### Architecture
+
+- Rust + axum single binary; the frontend HTML/CSS/JS and image assets
+  are all embedded (`include_str!` / `include_bytes!`), no external CDN
+- Listens on `127.0.0.1:8894` by default; adjustable via the
+  `PUMPSQUAD_ADDR` and `PUMPSQUAD_DATA` environment variables
+- API: `GET/PUT/DELETE /api/state` (form auto-save),
+  `POST/GET /api/records`, `GET/DELETE /api/records/{id}`,
+  `GET /api/records/{id}/files/{file}`, `GET /api/health`
+- Security: filename allowlist against path traversal, image magic-byte
+  checks, count and size limits (photos ≤ 20, each ≤ 8 MB, request
+  ≤ 40 MB), atomic writes (tmp + rename)
+
+### Build and run
+
+```bash
+cargo build --release
+PUMPSQUAD_DATA=./data ./target/release/pumpsquad
+# Open http://127.0.0.1:8894
+```
+
+#### systemd socket activation (idle auto-stop)
+
+Sample systemd user units are in `systemd/pumpsquad.service` and
+`systemd/pumpsquad.socket`. Normally only the socket listens on
+`127.0.0.1:8894`; the first connection starts the service. After
+`IDLE_TIMEOUT_SECS` seconds (default 600) without requests, the process
+exits to free resources and the socket wakes it on the next connection
+(first wake measured locally at about 20 ms).
+
+```bash
+cp systemd/pumpsquad.service systemd/pumpsquad.socket ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user disable --now pumpsquad.service   # do not enable the service itself
+systemctl --user enable --now pumpsquad.socket
+curl http://127.0.0.1:8894/api/health               # trigger wake-up
+```
+
+- `IDLE_TIMEOUT_SECS=0` disables idle exit; running the binary directly
+  (without the socket) still binds `PUMPSQUAD_ADDR` itself, unchanged.
+- To go back to always-on: first
+  `systemctl --user disable --now pumpsquad.socket`, then enable the
+  service, so the socket and service do not bind the same port.
+
+### Differences from the Android version (stated honestly)
+
+| Item | Android | Web |
+|---|---|---|
+| Runtime | Offline phone app | Needs the server (opened in a browser) |
+| GPS / camera | System permissions suffice | Requires **HTTPS or localhost** (browser security); LAN HTTP cannot locate |
+| GPT panel | Embedded translucent WebView panel | Opens chatgpt.com in a new tab (no WebView sign-in limits) |
+| PDF | PdfDocument writes the file directly | A4 print layout, saved as PDF from the print dialog |
+| Excel | Hand-written OOXML with embedded images | Same hand-written OOXML, embedding map and watermarked photos |
+| Sharing | System share sheet (LINE etc.) | Web Share API (supported browsers) or download and send manually |
+| Storage | Phone "Downloads/PumpSquad" | Server `data/` + browser download |
+| Delete a single photo | No | Yes (✕ at the thumbnail's top-right) |
+
+The map needs network access to download OSM tiles; offline, the
+coordinates are still recorded and only the map is unavailable.
+
+### Android source
+
+`android/` is the original Kotlin project (open in Android Studio,
+compileSdk/targetSdk 36, minSdk 26); see `android/README.md` for the
+feature mapping.
+
+### License and trademarks
+
+- Code is **MIT licensed** (see `LICENSE`), creator HHHuang.
+- The original agency logo has been removed; the header uses a text
+  title instead, and this repo contains no agency trademark images.
+- Map tiles © OpenStreetMap contributors (ODbL).
+
+### Memory allocator
+
+The global allocator is [mimalloc](https://github.com/microsoft/mimalloc) (feature `mimalloc`, enabled by default); build with `cargo build --release --no-default-features` to fall back to the system allocator. For small services, setting `MIMALLOC_ARENA_EAGER_COMMIT=0` is recommended to lower idle RSS.

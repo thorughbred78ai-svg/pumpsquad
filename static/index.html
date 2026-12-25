@@ -387,5 +387,285 @@ $("fabGpt").addEventListener("click",()=>window.open("https://chatgpt.com/","_bl
 
 restore();
 </script>
+<!-- i18n: Traditional Chinese / English instant toggle (dictionary-based, no API or stored-data change) -->
+<style>
+#i18n-toggle{display:inline-flex;gap:0;margin-left:auto;border:1.5px solid var(--cyan-dim);border-radius:999px;overflow:hidden;font-size:13px;line-height:1;flex:none;background:var(--surface)}
+#i18n-toggle button{border:0;background:transparent;color:var(--cyan);padding:7px 12px;cursor:pointer;font-size:13px;font-weight:700}
+#i18n-toggle button.i18n-on{background:var(--cyan);color:#03121A}
+#i18n-toggle.i18n-float{position:fixed;right:14px;bottom:14px;z-index:100000;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+@media print{#i18n-toggle{display:none!important}}
+</style>
+<script>
+(function(){
+'use strict';
+var LANG_KEY='pumpsquad-lang';
+var DICT={"抽水機動隊 PumpSquad": "PumpSquad — Pump Operation Log", "抽水機動隊作業紀錄": "PumpSquad Operation Record", "抽水機動隊紀錄": "PumpSquad Record", "抽水作業紀錄": "Pump Operation Log", "抽水機動隊": "PumpSquad", "桃園市政府水務局・抽水機動隊 PumpSquad": "Taoyuan City Government Water Resources Bureau · PumpSquad", "桃園市政府水務局": "Taoyuan City Government Water Resources Bureau", "開發者": "Developer", "開發時間": "Developed", "Android 版": "Android version", "Web 版 Rust 改寫": "Rust web rewrite", "程式碼 MIT 授權。": "Code licensed under MIT.", "開啟 ChatGPT（新分頁）": "Open ChatGPT (new tab)", "基本資料": "Basic Information", "廠商": "Vendor", "填寫人員": "Completed by", "出工人數": "Workers on site", "抽水機規格數量": "Pump Specifications & Quantities", "抽水機規格": "Pump Specification", "3 英寸（台）": "3-inch (units)", "6 英寸（台）": "6-inch (units)", "12 英寸（台）": "12-inch (units)", "3英寸抽水機": "3-inch pump", "6英寸抽水機": "6-inch pump", "12英寸抽水機": "12-inch pump", "英寸": "-inch", "作業時間": "Work Period", "開始抽水時間": "Pumping Start Time", "停止抽水時間": "Pumping Stop Time", "刪除既有資訊": "Delete Saved Information", "表單會自動儲存到服務主機，下次開啟自動帶回。": "The form is saved automatically to the server and restored on your next visit.", "確定刪除既有資訊並清空表單？": "Delete the saved information and clear the form?", "既有資訊已刪除。": "Saved information deleted.", "現場定位": "Site Location", "取得目前座標": "Get Current Coordinates", "尚未定位（定位需 HTTPS 或 localhost）": "Not located yet (location requires HTTPS or localhost)", "尚未定位": "Not located yet", "未定位": "Not located", "座標": "Coordinates", "緯度": "Latitude", "經度": "Longitude", "現場位置地圖": "Site Location Map", "地圖": "Map", "免 API Key 圖磚拼接": "stitched tiles, no API key required", "此瀏覽器不支援定位。": "This browser does not support geolocation.", "定位中…": "Locating...", "定位完成。": "Location found.", "地圖部分圖磚載入失敗，請確認網路後重新取得座標。": "Some map tiles failed to load. Check your connection and get the coordinates again.", "現場照片": "Site Photos", "拍照 / 選照片（可多張）": "Take / Select Photos (multiple)", "自動依 EXIF 修正方向，右下角疊加日期與座標浮水印。": "Orientation is corrected from EXIF data, with a date and coordinates watermark in the bottom-right corner.", "刪除這張": "Delete this photo", "拍攝時間": "Taken at", "紀錄輸出": "Record Output", "A4 列印版面": "A4 print layout", ".xlsx 含地圖與照片": ".xlsx with map and photos", "同時開啟分享選單": "Also open the share menu", "產生紀錄": "Generate Record", "紀錄同時存到服務主機 data/，下方可查清單。": "Records are also saved to data/ on the server; see the list below.", "產生中…": "Generating...", "儲存失敗": "Save failed", "此瀏覽器不支援 Web Share，已改為下載檔案，請自行傳送。": "This browser does not support Web Share, so the file was downloaded instead. Please send it manually.", "紀錄已儲存。列印視窗請選「另存為 PDF」。": "Record saved. In the print dialog, choose \"Save as PDF\".", "紀錄已儲存並下載完成。": "Record saved and downloaded.", "紀錄已儲存": "Record saved", "確定刪除這筆紀錄？": "Delete this record?", "刪除": "Delete", "關鍵訊息": "Key info", "照片張數": "Number of Photos", "紀錄": "Record", "上午": "AM", "下午": "PM"};
+var KEYS=Object.keys(DICT).sort(function(a,b){return b.length-a.length;});
+var lang='zh';
+try{ if(localStorage.getItem(LANG_KEY)==='en') lang='en'; }catch(e){}
+var origText=new WeakMap(), origAttr=new WeakMap();
+var trackedNodes=new Set(), trackedEls=new Set();
+var origTitle=document.title;
+var applying=false;
+
+function cleanup(s){
+  s=s.replace(/，/g,', ').replace(/。/g,'. ').replace(/、/g,', ')
+     .replace(/：/g,': ').replace(/；/g,'; ')
+     .replace(/（/g,' (').replace(/）/g,') ')
+     .replace(/「/g,' "').replace(/」/g,'" ').replace(/『/g,' "').replace(/』/g,'" ')
+     .replace(/【/g,' [').replace(/】/g,'] ')
+     .replace(/《/g,' "').replace(/》/g,'" ')
+     .replace(/／/g,'/').replace(/・/g,' · ').replace(/～/g,'~')
+     .replace(/％/g,'%').replace(/！/g,'! ').replace(/？/g,'? ')
+     .replace(/＝/g,' = ').replace(/＋/g,'+').replace(/－/g,'-')
+     .replace(/　/g,' ').replace(/…/g,'...');
+  s=s.replace(/[ \t]{2,}/g,' ');
+  s=s.replace(/ ([,.!?;:%\)\]])/g,'$1');
+  s=s.replace(/([\(\[]) /g,'$1');
+  s=s.replace(/ ([\/~])/g,'$1').replace(/([\/~]) /g,'$1');
+  s=s.replace(/" ([^"\n]{1,80}) "/g,'"$1"');
+  return s.replace(/ {2,}/g,' ').trim();
+}
+function specEn(s){ return s.replace(/英寸/g,'-inch').replace(/、/g,', '); }
+function coordEn(s){ return s==='未定位' ? 'Not located' : s; }
+function dateEn(s){
+  return s.replace(/(\d{4})年(\d{1,2})月(\d{1,2})日/g,'$1/$2/$3')
+          .replace(/上午/g,'AM').replace(/下午/g,'PM');
+}
+function translate(s){
+  if(!s || !/[\u4e00-\u9fff]/.test(s)) return s;
+  var lead=(s.match(/^\s*/) || [''])[0], trail=(s.match(/\s*$/) || [''])[0];
+  var t=s.trim(), m;
+  if(Object.prototype.hasOwnProperty.call(DICT,t)) return lead+DICT[t]+trail;
+  /* Composite templates: translate the labels, keep user-entered
+     values (vendor, recorder, file names, error text) exactly as-is. */
+  if((m=t.match(/^座標：(.+?)｜地圖 © OpenStreetMap contributors$/)))
+    return lead+'Coordinates: '+coordEn(m[1])+' | Map © OpenStreetMap contributors'+trail;
+  if((m=t.match(/^座標[:：]\s*(.+)$/)))
+    return lead+'Coordinates: '+coordEn(m[1])+trail;
+  if((m=t.match(/^拍攝時間[:：]\s*(.+)$/)))
+    return lead+'Taken at: '+m[1]+trail;
+  if((m=t.match(/^已加入照片，共 (\d+) 張。$/)))
+    return lead+'Photos added: '+m[1]+' in total.'+trail;
+  if((m=t.match(/^照片讀取失敗：(.+)$/)))
+    return lead+'Failed to read photo: '+m[1]+trail;
+  if((m=t.match(/^定位失敗：(.+?)（定位需 HTTPS 或 localhost，並允許權限）$/)))
+    return lead+'Location failed: '+m[1]+' (location requires HTTPS or localhost and permission)'+trail;
+  if((m=t.match(/^紀錄儲存到主機失敗：(.+)$/)))
+    return lead+'Failed to save the record to the server: '+(DICT[m[1]]||m[1])+trail;
+  if((m=t.match(/^關鍵訊息：(.+?)｜出工 (.+?) 人｜(.+?) 起抽水$/)))
+    return lead+'Key info: '+specEn(m[1])+' | Workers: '+m[2]+' | Pumping since '+m[3]+trail;
+  if((m=t.match(/^(.+?)｜(.*?)｜(.*?)｜照片 (\d+) 張(｜含地圖)?$/)))
+    return lead+dateEn(m[1])+' | '+m[2]+' | '+m[3]+' | Photos: '+m[4]+(m[5]?' | With map':'')+trail;
+  if((m=t.match(/^現場照片 (\d+)$/)))
+    return lead+'Site Photo '+m[1]+trail;
+  if(/^\d+英寸×\d+(?:、\d+英寸×\d+)*$/.test(t))
+    return lead+specEn(t)+trail;
+  for(var i=0;i<KEYS.length;i++){
+    var k=KEYS[i];
+    if(t.indexOf(k)!==-1) t=t.split(k).join(' '+DICT[k]+' ');
+  }
+  return lead+cleanup(t)+trail;
+}
+window.__i18nTranslate=translate;
+window.__i18nLang=function(){return lang;};
+
+/* English mode: Excel headers / sheet name / spec cell are translated
+   while the workbook is built; user-entered cell values stay as-is.
+   The patch is scoped to the synchronous buildXlsx() call. */
+if(typeof window.buildXlsx==='function'){
+  var origBuildXlsx=window.buildXlsx;
+  var HEADERS={'A1':'Vendor','B1':'Completed by','C1':'Workers on site','D1':'Pump Specification',
+               'E1':'Pumping Start Time','F1':'Pumping Stop Time','G1':'Latitude','H1':'Longitude'};
+  window.buildXlsx=function(){
+    if(lang!=='en') return origBuildXlsx.apply(window,arguments);
+    var proto=TextEncoder.prototype, origEncode=proto.encode;
+    proto.encode=function(str){
+      if(typeof str==='string'){
+        str=str.replace(/name="紀錄"/,'name="Record"');
+        Object.keys(HEADERS).forEach(function(ref){
+          var re=new RegExp('(<c r="'+ref+'" t="inlineStr" s="1"><is><t>)[^<]*(</t>)');
+          str=str.replace(re,'$1'+HEADERS[ref]+'$2');
+        });
+        str=str.replace(/(<c r="D2" t="inlineStr" s="2"><is><t>)([^<]*)(<\/t>)/,
+          function(mm,a,b,c){ return a+specEn(b)+c; });
+      }
+      return origEncode.call(this,str);
+    };
+    try{ return origBuildXlsx.apply(window,arguments); }
+    finally{ proto.encode=origEncode; }
+  };
+}
+if(navigator.share){
+  var origShare=navigator.share.bind(navigator);
+  navigator.share=function(data){
+    if(lang==='en' && data && typeof data.title==='string')
+      data=Object.assign({},data,{title:translate(data.title)});
+    return origShare(data);
+  };
+}
+
+var ATTRS=['title','placeholder','aria-label','alt'];
+function isUserValueNode(node){
+  /* print-report value cells for vendor / recorder hold user input */
+  var p=node.parentNode;
+  if(!p || p.nodeName!=='SPAN' || !p.parentNode) return false;
+  var cell=p.parentNode;
+  if(!cell.classList || !cell.classList.contains('pr-cell')) return false;
+  var b=cell.querySelector('b');
+  var label=b ? b.textContent.trim() : '';
+  return label==='廠商' || label==='填寫人員' || label==='Vendor' || label==='Completed by';
+}
+function processNode(node){
+  if(node.nodeType===3){
+    if(!node.nodeValue || !/[\u4e00-\u9fff]/.test(node.nodeValue) && !origText.has(node)) return;
+    var p=node.parentNode;
+    if(p && (p.nodeName==='SCRIPT' || p.nodeName==='STYLE' || p.nodeName==='TEXTAREA')) return;
+    if(p && p.closest && p.closest('#i18n-toggle')) return;
+    if(isUserValueNode(node)) return;
+    if(!origText.has(node)){ origText.set(node,node.nodeValue); trackedNodes.add(node); }
+    else {
+      var orig=origText.get(node);
+      if(node.nodeValue!==orig && node.nodeValue!==translate(orig)){
+        orig=node.nodeValue; origText.set(node,orig); /* app re-rendered this node */
+      }
+    }
+    var want = lang==='en' ? translate(origText.get(node)) : origText.get(node);
+    if(node.nodeValue!==want) node.nodeValue=want;
+    return;
+  }
+  if(node.nodeType!==1) return;
+  var el=node;
+  if(el.id==='i18n-toggle') return;
+  if(el.nodeName==='SCRIPT' || el.nodeName==='STYLE') return;
+  var map=origAttr.get(el);
+  for(var i=0;i<ATTRS.length;i++){
+    var a=ATTRS[i];
+    if(!el.hasAttribute || !el.hasAttribute(a)) continue;
+    var cur=el.getAttribute(a);
+    if(!map){ map={}; origAttr.set(el,map); trackedEls.add(el); }
+    if(!(a in map)){
+      if(!/[\u4e00-\u9fff]/.test(cur)) continue;
+      map[a]=cur;
+    } else if(cur!==map[a] && cur!==translate(map[a])){
+      map[a]=cur;
+    }
+    var wantA = lang==='en' ? translate(map[a]) : map[a];
+    if(cur!==wantA) el.setAttribute(a,wantA);
+  }
+  if(el.nodeName==='OPTION' && !el.hasAttribute('value')){
+    /* an option's value defaults to its text; pin the original value
+       before translating the label so form/filter values never change */
+    el.setAttribute('value',(el.textContent||'').trim());
+  }
+  if(el.nodeName==='INPUT' && (el.type==='button'||el.type==='submit'||el.type==='reset')){
+    if(!map){ map={}; origAttr.set(el,map); trackedEls.add(el); }
+    if(!('__value' in map)){
+      if(/[\u4e00-\u9fff]/.test(el.value)) map.__value=el.value;
+    }
+    if('__value' in map){
+      var wantV = lang==='en' ? translate(map.__value) : map.__value;
+      if(el.value!==wantV) el.value=wantV;
+    }
+  }
+}
+function walk(root){
+  if(!root) return;
+  processNode(root);
+  if(root.nodeType!==1 && root!==document.body) return;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
+  var n;
+  while((n=walker.nextNode())) processNode(n);
+}
+var observer=null;
+function observe(){
+  if(!observer){
+    observer=new MutationObserver(function(muts){
+      if(applying) return;
+      applying=true;
+      try{
+        for(var i=0;i<muts.length;i++){
+          var m=muts[i];
+          if(m.type==='characterData') processNode(m.target);
+          else if(m.type==='attributes') processNode(m.target);
+          else for(var j=0;j<m.addedNodes.length;j++) walk(m.addedNodes[j]);
+        }
+      }finally{ applying=false; }
+    });
+  }
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true,
+    attributes:true,attributeFilter:ATTRS});
+}
+function applyAll(){
+  applying=true;
+  if(observer) observer.disconnect();
+  try{
+    document.title = lang==='en' ? translate(origTitle) : origTitle;
+    document.documentElement.lang = lang==='en' ? 'en' : 'zh-Hant';
+    walk(document.body);
+    trackedNodes.forEach(function(node){
+      if(!node.isConnected){ trackedNodes.delete(node); return; }
+      var orig=origText.get(node);
+      if(orig!==undefined){
+        var want=lang==='en'?translate(orig):orig;
+        if(node.nodeValue!==want && (node.nodeValue===orig || node.nodeValue===translate(orig)))
+          node.nodeValue=want;
+      }
+    });
+    var btns=document.querySelectorAll('#i18n-toggle button');
+    btns.forEach(function(b){ b.classList.toggle('i18n-on', b.getAttribute('data-lang')===lang); });
+  }finally{
+    applying=false;
+    observe();
+  }
+}
+function setLang(next){
+  lang=next;
+  try{ localStorage.setItem(LANG_KEY,lang); }catch(e){}
+  applyAll();
+  try{ window.dispatchEvent(new CustomEvent('i18n-languagechange',{detail:{lang:lang}})); }catch(e){}
+  setTimeout(applyAll,300);
+}
+function init(){
+  var wrap=document.createElement('span');
+  wrap.id='i18n-toggle';
+  wrap.setAttribute('role','group');
+  wrap.setAttribute('aria-label','Language / 語言');
+  wrap.innerHTML='<button type="button" data-lang="zh">繁中</button>'+
+                 '<button type="button" data-lang="en">EN</button>';
+  var host=document.querySelector('header');
+  if(host) host.appendChild(wrap); else { wrap.classList.add('i18n-float'); document.body.appendChild(wrap); }
+  wrap.addEventListener('click',function(ev){
+    var b=ev.target.closest('button[data-lang]');
+    if(b && b.getAttribute('data-lang')!==lang) setLang(b.getAttribute('data-lang'));
+  });
+  applyAll();
+  setTimeout(applyAll,800);
+  setTimeout(applyAll,2500);
+}
+/* translate native dialogs and canvas-drawn labels (photo watermark) */
+['alert','confirm','prompt'].forEach(function(name){
+  var orig=window[name];
+  if(typeof orig!=='function') return;
+  window[name]=function(msg){
+    var args=[].slice.call(arguments);
+    if(lang==='en' && typeof msg==='string') args[0]=translate(msg);
+    return orig.apply(window,args);
+  };
+});
+if(window.CanvasRenderingContext2D){
+  ['fillText','strokeText'].forEach(function(name){
+    var orig=CanvasRenderingContext2D.prototype[name];
+    CanvasRenderingContext2D.prototype[name]=function(text){
+      var args=[].slice.call(arguments);
+      if(lang==='en' && typeof text==='string') args[0]=translate(text);
+      return orig.apply(this,args);
+    };
+  });
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
+else init();
+})();
+</script>
 </body>
 </html>
