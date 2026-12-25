@@ -84,3 +84,7 @@ minSdk 26），功能對應表見 `android/README.md`。
 - 程式碼採 **MIT 授權**（見 `LICENSE`），創作者 HHHuang。
 - 原機關標誌（LOGO）已移除，頁首改以文字標題呈現；本 repo 不含任何機關商標圖檔。
 - 地圖圖磚 © OpenStreetMap contributors（ODbL）。
+
+## 記憶體分配器
+
+全域分配器採 [mimalloc](https://github.com/microsoft/mimalloc)（feature `mimalloc`，預設啟用）；以 `cargo build --release --no-default-features` 可改回系統分配器。小型服務建議設定環境變數 `MIMALLOC_ARENA_EAGER_COMMIT=0` 降低閒置 RSS。

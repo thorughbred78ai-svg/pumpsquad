@@ -3,6 +3,7 @@ Description=PumpSquad 抽水機動隊 Rust Web 服務
 After=network.target
 
 [Service]
+Environment=MIMALLOC_ARENA_EAGER_COMMIT=0
 Type=simple
 WorkingDirectory=%h/projects/pumpsquad
 Environment=PUMPSQUAD_DATA=%h/projects/pumpsquad/data

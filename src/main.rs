@@ -1,6 +1,13 @@
 //! PumpSquad 抽水機動隊 — Rust Web 服務
 //! 原 Android APP（Kotlin，創作者 HHHuang）改寫為單一 axum 服務：
 //! 前端與圖片資源內嵌 binary，表單自動儲存與紀錄（JSON + 照片）存於 data/。
+
+// 全域記憶體分配器：mimalloc（Microsoft 維護，小體積、高效能；
+// 可用 --no-default-features 關閉，改回系統分配器）。
+#[cfg(feature = "mimalloc")]
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 use axum::{
     extract::{DefaultBodyLimit, Path, State},
     http::{header, StatusCode},
