@@ -1,3 +1,19 @@
+# PumpSquad — Field records for pumping operations
+
+> **Pain point:** Pumping crews record operations on paper in the rain. This Rust web tool captures field records for mobile pumping teams.
+
+[English](#english) | [繁體中文](#zh-tw)
+
+**One-line install:** `git clone https://github.com/thorughbred78ai-svg/pumpsquad && cd pumpsquad && cargo run --release → http://127.0.0.1:8894`
+
+![screenshot](docs/screenshot.png)
+
+**Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Gov Data MCP](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) · [Showcase](https://thorughbred78ai-svg.github.io/)
+
+---
+
+<a id="zh-tw"></a>
+
 # 抽水機動隊 PumpSquad — Rust Web 服務
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/pumpsquad)](https://github.com/thorughbred78ai-svg/pumpsquad/releases) [![Rust](https://img.shields.io/badge/Rust-axum-orange?logo=rust&logoColor=white)](https://www.rust-lang.org/)
