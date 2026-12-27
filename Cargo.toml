@@ -1,6 +1,6 @@
 [package]
 name = "pumpsquad"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "PumpSquad 抽水機動隊 — Rust Web 服務（原 Android APP 改寫）"
 license = "MIT"

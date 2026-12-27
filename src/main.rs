@@ -416,7 +416,7 @@ fn spawn_idle_exit(service: &'static str) {
     });
 }
 
-async fn make_listener(addr: &str) -> tokio::net::TcpListener {
+async fn make_listener(addr: &str) -> std::io::Result<tokio::net::TcpListener> {
     let listen_fds: i32 = std::env::var("LISTEN_FDS")
         .ok()
         .and_then(|v| v.parse().ok())
@@ -427,21 +427,23 @@ async fn make_listener(addr: &str) -> tokio::net::TcpListener {
         let std_listener = unsafe { std::net::TcpListener::from_raw_fd(3) };
         std_listener
             .set_nonblocking(true)
-            .expect("set_nonblocking failed");
-        tokio::net::TcpListener::from_std(std_listener).expect("from_std failed")
+            ?;
+        tokio::net::TcpListener::from_std(std_listener)
     } else {
-        tokio::net::TcpListener::bind(addr)
-            .await
-            .expect("bind failed")
+        tokio::net::TcpListener::bind(&addr).await
     }
 }
 
 #[tokio::main]
 async fn main() {
     let data_dir = std::env::var("PUMPSQUAD_DATA").unwrap_or_else(|_| "data".to_string());
-    let addr_str =
-        std::env::var("PUMPSQUAD_ADDR").unwrap_or_else(|_| "127.0.0.1:8894".to_string());
-    let addr: SocketAddr = addr_str.parse().expect("invalid PUMPSQUAD_ADDR");
+    let addr_str = std::env::var("BIND_ADDR")
+        .or_else(|_| std::env::var("PUMPSQUAD_ADDR"))
+        .unwrap_or_else(|_| format!("127.0.0.1:{}", std::env::var("PORT").ok().and_then(|v| v.parse::<u16>().ok()).unwrap_or(8894)));
+    let addr: SocketAddr = match addr_str.parse() {
+        Ok(a) => a,
+        Err(e) => { eprintln!("error: invalid bind address {addr_str}: {e} (set BIND_ADDR, PUMPSQUAD_ADDR or PORT)"); std::process::exit(2); }
+    };
     let state = AppState {
         data_dir: Arc::new(PathBuf::from(&data_dir)),
     };
@@ -464,11 +466,14 @@ async fn main() {
 
     let app = app.layer(axum::middleware::from_fn(track_activity));
     spawn_idle_exit("pumpsquad");
-    let listener = make_listener(&addr_str).await;
+    let listener = match make_listener(&addr_str).await {
+        Ok(v) => v,
+        Err(e) => { eprintln!("error: cannot bind: {e} (address already in use or invalid; set PORT or BIND_ADDR to a free address)"); std::process::exit(1); }
+    };
     println!(
         "pumpsquad listening on http://{} data={}",
         listener.local_addr().unwrap_or(addr),
         data_dir
     );
-    axum::serve(listener, app).await.expect("serve failed");
+    if let Err(e) = axum::serve(listener, app).await { eprintln!("error: server failed: {e}"); std::process::exit(1); }
 }
