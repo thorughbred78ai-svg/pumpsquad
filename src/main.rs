@@ -5,8 +5,7 @@
 // 全域記憶體分配器：mimalloc（Microsoft 維護，小體積、高效能；
 // 可用 --no-default-features 關閉，改回系統分配器）。
 #[cfg(feature = "mimalloc")]
-#[global_allocator]
-static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+service_core::define_global_allocator!();
 
 use axum::{
     extract::{DefaultBodyLimit, Path, State},
@@ -379,69 +378,11 @@ async fn record_file(
 // fd 3 and sets LISTEN_FDS>=1; otherwise we bind the address ourselves.
 // After IDLE_TIMEOUT_SECS (default 600, 0 = disabled) with no requests the
 // process exits and the socket unit re-activates it on the next connection.
-static LAST_ACTIVITY: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-
-fn now_secs() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
-}
-
-async fn track_activity(req: axum::extract::Request, next: axum::middleware::Next) -> Response {
-    LAST_ACTIVITY.store(now_secs(), std::sync::atomic::Ordering::Relaxed);
-    let resp = next.run(req).await;
-    LAST_ACTIVITY.store(now_secs(), std::sync::atomic::Ordering::Relaxed);
-    resp
-}
-
-fn spawn_idle_exit(service: &'static str) {
-    let timeout: u64 = std::env::var("IDLE_TIMEOUT_SECS")
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(600);
-    LAST_ACTIVITY.store(now_secs(), std::sync::atomic::Ordering::Relaxed);
-    if timeout == 0 {
-        return;
-    }
-    std::thread::spawn(move || loop {
-        std::thread::sleep(std::time::Duration::from_secs(1));
-        let last = LAST_ACTIVITY.load(std::sync::atomic::Ordering::Relaxed);
-        if now_secs().saturating_sub(last) >= timeout {
-            println!(
-                "{service} idle for {timeout}s, exiting (socket activation restarts on next request)"
-            );
-            std::process::exit(0);
-        }
-    });
-}
-
-async fn make_listener(addr: &str) -> std::io::Result<tokio::net::TcpListener> {
-    // systemd socket activation is Unix-only; on other platforms (e.g.
-    // Windows CI) always bind the address ourselves.
-    #[cfg(unix)]
-    {
-        let listen_fds: i32 = std::env::var("LISTEN_FDS")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(0);
-        if listen_fds >= 1 {
-            use std::os::unix::io::FromRawFd;
-            // SAFETY: systemd socket activation passes the listening socket as fd 3.
-            let std_listener = unsafe { std::net::TcpListener::from_raw_fd(3) };
-            std_listener.set_nonblocking(true)?;
-            return tokio::net::TcpListener::from_std(std_listener);
-        }
-    }
-    tokio::net::TcpListener::bind(&addr).await
-}
 
 #[tokio::main]
 async fn main() {
     let data_dir = std::env::var("PUMPSQUAD_DATA").unwrap_or_else(|_| "data".to_string());
-    let addr_str = std::env::var("BIND_ADDR")
-        .or_else(|_| std::env::var("PUMPSQUAD_ADDR"))
-        .unwrap_or_else(|_| format!("127.0.0.1:{}", std::env::var("PORT").ok().and_then(|v| v.parse::<u16>().ok()).unwrap_or(8894)));
+    let addr_str = service_core::resolve_bind(std::env::var("BIND_ADDR").or_else(|_| std::env::var("PUMPSQUAD_ADDR")).ok().as_deref(), std::env::var("PORT").ok().as_deref(), 8894);
     let addr: SocketAddr = match addr_str.parse() {
         Ok(a) => a,
         Err(e) => { eprintln!("error: invalid bind address {addr_str}: {e} (set BIND_ADDR, PUMPSQUAD_ADDR or PORT)"); std::process::exit(2); }
@@ -466,9 +407,10 @@ async fn main() {
         .layer(DefaultBodyLimit::max(MAX_BODY_BYTES))
         .with_state(state);
 
-    let app = app.layer(axum::middleware::from_fn(track_activity));
-    spawn_idle_exit("pumpsquad");
-    let listener = match make_listener(&addr_str).await {
+    let activity = std::sync::Arc::new(service_core::Activity::new());
+    let idle_secs = service_core::idle_secs_from_env();
+    let app = service_core::runtime::with_activity_tracking(app, activity.clone());
+    let listener = match service_core::runtime::make_listener(&addr_str).await {
         Ok(v) => v,
         Err(e) => { eprintln!("error: cannot bind: {e} (address already in use or invalid; set PORT or BIND_ADDR to a free address)"); std::process::exit(1); }
     };
@@ -477,5 +419,5 @@ async fn main() {
         listener.local_addr().unwrap_or(addr),
         data_dir
     );
-    if let Err(e) = axum::serve(listener, app).await { eprintln!("error: server failed: {e}"); std::process::exit(1); }
+    if let Err(e) = axum::serve(listener, app).with_graceful_shutdown(service_core::runtime::shutdown_signal(activity, idle_secs)).await { eprintln!("error: server failed: {e}"); std::process::exit(1); }
 }
