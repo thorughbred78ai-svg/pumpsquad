@@ -1,5 +1,8 @@
 # Taiwan PumpSquad — Field records for pumping operations
 
+> **Maintenance status: frozen / 維護狀態：凍結。** No new features; security/dependency fixes only. For active development see [taiwan-disaster-dispatch](https://github.com/thorughbred78ai-svg/taiwan-disaster-dispatch) (Taiwan disaster dispatch). 本專案已凍結新功能，僅修安全與依賴問題；現役開發請見 [taiwan-disaster-dispatch](https://github.com/thorughbred78ai-svg/taiwan-disaster-dispatch)。
+
+
 > **Pain point:** Pumping crews record operations on paper in the rain. This Rust web tool captures field records for mobile pumping teams.
 
 [English](#english) | [繁體中文](#zh-tw)
